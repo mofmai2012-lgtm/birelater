@@ -145,7 +145,34 @@
   </style>
 </head>
 <body>
+<h2>انتخابات تجريبية</h2>
 
+<div id="step1">
+  <h3>اختر القائمة</h3>
+  <button onclick="selectList('القائمة 1')">القائمة 1</button>
+  <button onclick="selectList('القائمة 2')">القائمة 2</button>
+  <button onclick="selectList('القائمة 3')">القائمة 3</button>
+</div>
+
+<hr>
+
+<div id="step2" style="display:none;">
+  <h3>اختر مرشحين (2 فقط)</h3>
+
+  <label><input type="checkbox" value="مرشح A"> مرشح A</label><br>
+  <label><input type="checkbox" value="مرشح B"> مرشح B</label><br>
+  <label><input type="checkbox" value="مرشح C"> مرشح C</label><br>
+  <label><input type="checkbox" value="مرشح D"> مرشح D</label><br>
+
+  <br>
+  <button onclick="submitVote()">تصويت</button>
+</div>
+
+<hr>
+
+<h3>النتائج (على هذا الجهاز فقط)</h3>
+<pre id="results"></pre>
+  
 <header>
   <div class="header-stripe"></div>
   <div class="header-inner">
@@ -432,6 +459,62 @@ function submitVote(){
 }
 
 renderLists();
+</script>
+  let selectedList = "";
+
+// اختيار القائمة
+function selectList(list){
+  selectedList = list;
+  document.getElementById("step2").style.display = "block";
+}
+
+// إرسال التصويت
+function submitVote(){
+
+  let checked = document.querySelectorAll('input[type="checkbox"]:checked');
+
+  if(checked.length !== 2){
+    alert("يجب اختيار مرشحين فقط (2)");
+    return;
+  }
+
+  let candidates = [];
+  checked.forEach(c => candidates.push(c.value));
+
+  // جلب النتائج القديمة
+  let votes = JSON.parse(localStorage.getItem("votes") || "[]");
+
+  // إضافة صوت جديد
+  votes.push({
+    list: selectedList,
+    candidates: candidates
+  });
+
+  localStorage.setItem("votes", JSON.stringify(votes));
+
+  alert("تم تسجيل صوتك ✔");
+
+  showResults();
+}
+
+// عرض النتائج
+function showResults(){
+  let votes = JSON.parse(localStorage.getItem("votes") || "[]");
+
+  let summary = {};
+
+  votes.forEach(v => {
+    v.candidates.forEach(c => {
+      summary[c] = (summary[c] || 0) + 1;
+    });
+  });
+
+  document.getElementById("results").textContent =
+    JSON.stringify(summary, null, 2);
+}
+
+// عند فتح الصفحة
+showResults();
 </script>
 </body>
 </html>
